@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent.resolve()
@@ -20,7 +21,7 @@ final_video = OUT / "noobiestrants-short.mp4"
 captions = OUT / "captions.srt"
 
 # Andrew neural narration, sped up by 3.5%.
-run(["python", "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+3.5%", "--text", narration, "--write-media", str(audio)])
+run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+3.5%", "--text", narration, "--write-media", str(audio)])
 
 # Render a short looping 3D shot first, to benchmark the free CPU runner.
 run(["blender", "-b", "-t", "2", "--python", str(ROOT / "blender_scene.py"), "--", str(scene_video)])
@@ -47,7 +48,7 @@ with captions.open("w", encoding="utf-8") as handle:
         cursor += duration * weight / total_words
         handle.write(f"{index}\n{stamp(start)} --> {stamp(cursor)}\n{paragraph.upper()}\n\n")
 
-subtitle_filter = "subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=22,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
+subtitle_filter = f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=22,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
 run([
     "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(scene_video), "-i", str(audio),
     "-vf", subtitle_filter, "-t", f"{duration:.3f}", "-r", "24",
