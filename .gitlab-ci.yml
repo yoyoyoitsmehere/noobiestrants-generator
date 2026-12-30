@@ -1,0 +1,30 @@
+stages:
+  - render
+
+render-short:
+  stage: render
+  image: ubuntu:24.04
+  timeout: 30m
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  cache:
+    paths:
+      - .cache/pip/
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends blender ffmpeg python3 python3-venv python3-pip
+    - python3 -m venv .venv
+    - .venv/bin/python -m pip install --upgrade pip
+    - .venv/bin/pip install -r requirements.txt
+  script:
+    - .venv/bin/python generate.py
+  artifacts:
+    name: "noobiestrants-short"
+    paths:
+      - output/noobiestrants-short.mp4
+    expire_in: 3 days
+    when: on_success
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
