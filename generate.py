@@ -63,8 +63,12 @@ duration = float(subprocess.check_output([
     "-of", "default=noprint_wrappers=1:nokey=1", str(audio)
 ], text=True).strip())
 
-weights = [max(1, len(p.split())) for p in paragraphs]
-total_words = sum(weights)
+# Keep captions short: showing a full paragraph at once makes the screen unreadable.
+words = narration.split()
+if not words:
+    raise SystemExit("No narration words were generated")
+caption_chunks = [" ".join(words[i:i + 5]) for i in range(0, len(words), 5)]
+total_words = len(words)
 cursor = 0.0
 
 def stamp(value):
@@ -75,12 +79,12 @@ def stamp(value):
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 with captions.open("w", encoding="utf-8") as handle:
-    for index, (paragraph, weight) in enumerate(zip(paragraphs, weights), 1):
+    for index, chunk in enumerate(caption_chunks, 1):
         start = cursor
-        cursor += duration * weight / total_words
-        handle.write(f"{index}\n{stamp(start)} --> {stamp(cursor)}\n{paragraph.upper()}\n\n")
+        cursor += duration * len(chunk.split()) / total_words
+        handle.write(f"{index}\n{stamp(start)} --> {stamp(cursor)}\n{chunk.upper()}\n\n")
 
-subtitle_filter = f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=22,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
+subtitle_filter = f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=20,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
 run([
     "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(scene_video), "-i", str(audio),
     "-vf", subtitle_filter, "-t", f"{duration:.3f}", "-r", "24",
