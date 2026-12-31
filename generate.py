@@ -82,7 +82,7 @@ def stamp(v):
 with captions.open("w",encoding="utf-8") as h:
     for i,chunk in enumerate(chunks,1):
         start=cursor; cursor+=duration*len(chunk.split())/total_words
-        h.write(f"{i}\\n{stamp(start)} --> {stamp(cursor)}\\n{chunk.upper()}\\n\\n")
+        h.write(f"{i}\n{stamp(start)} --> {stamp(cursor)}\n{chunk.upper()}\n\n")
 sub=f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=14,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
 run(["ffmpeg","-y","-i",str(scene_video),"-i",str(audio),"-i",str(sfx),"-vf",sub,"-filter_complex","[1:a][2:a]amix=inputs=2:duration=first:weights=1 0.22:normalize=0[a]","-map","0:v:0","-map","[a]","-t",f"{duration:.3f}","-r","24","-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-shortest",str(final_video)])
 print(f"Finished: {final_video} | Andrew Neural | {duration:.1f}s | {len(frame_files)} rendered frames | original SFX",flush=True)
