@@ -1,3 +1,4 @@
+# Build profile: full-length 3D story scenes, Andrew Neural narration, timed captions, and original SFX.
 import math, random, struct, subprocess, sys, time, wave
 from pathlib import Path
 
