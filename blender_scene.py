@@ -19,7 +19,7 @@ scene.frame_start = 1
 scene.frame_end = frames
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = output.rsplit(".", 1)[0] + "_"
-scene.world.color = (0.012, 0.018, 0.035)
+scene.world.color = (0.045, 0.055, 0.075)
 
 def material(name, color, emission=0.0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
@@ -144,7 +144,7 @@ text_obj("GAME OVER?",(c-1.3,-.58,3.65),.25,white)
 
 # Render seven separate storyboard keyframes; FFmpeg adds smooth motion between them.
 bpy.ops.object.camera_add(location=(0,-12,5.2))
-cam=bpy.context.object; cam.data.lens=48; scene.camera=cam
+cam=bpy.context.object; cam.data.lens=32; scene.camera=cam
 def aim(obj, point):
     obj.rotation_euler=(Vector(point)-obj.location).to_track_quat("-Z","Y").to_euler()
 
@@ -152,6 +152,10 @@ bpy.ops.object.light_add(type="AREA",location=(0,-5,11))
 key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=9
 bpy.ops.object.light_add(type="AREA",location=(45,2,7))
 fill=bpy.context.object; fill.data.energy=900; fill.data.color=(.25,.45,1); fill.data.size=8
+bpy.ops.object.light_add(type="AREA",location=(18,-5,9))
+arcade_fill=bpy.context.object; arcade_fill.data.energy=1300; arcade_fill.data.color=(1,.72,.42); arcade_fill.data.size=9
+bpy.ops.object.light_add(type="AREA",location=(72,-5,9))
+warning_fill=bpy.context.object; warning_fill.data.energy=1100; warning_fill.data.color=(.35,.55,1); warning_fill.data.size=8
 bpy.ops.object.light_add(type="AREA",location=(108,-4,9))
 rim=bpy.context.object; rim.data.energy=1300; rim.data.color=(1,.55,.2); rim.data.size=7
 scene.view_settings.view_transform="AgX"
