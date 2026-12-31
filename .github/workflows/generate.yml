@@ -9,6 +9,10 @@ on:
       - "blender_scene.py"
       - ".github/workflows/generate.yml"
 
+concurrency:
+  group: noobiestrants-render
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
