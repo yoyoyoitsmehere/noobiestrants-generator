@@ -104,11 +104,12 @@ for piece in pieces:
         piece.keyframe_insert(data_path="rotation_euler", frame=13)
         piece.rotation_euler[0] = -0.16
         piece.keyframe_insert(data_path="rotation_euler", frame=25)
-        if piece.animation_data and piece.animation_data.action:
-            for curve in piece.animation_data.action.fcurves:
-                for key in curve.keyframe_points:
-                    key.interpolation = "SINE"
-                curve.modifiers.new("CYCLES")
+        # Blender 5 uses layered Actions rather than the old action.fcurves API.
+        # Insert the complete walk cycle explicitly so this works across Blender versions.
+        for frame, angle in ((37, 0.16), (49, -0.16), (61, 0.16),
+                             (73, -0.16), (85, 0.16), (96, -0.16)):
+            piece.rotation_euler[0] = angle
+            piece.keyframe_insert(data_path="rotation_euler", frame=frame)
 
 bpy.ops.object.camera_add(location=(8.5, -12.5, 6.8))
 camera = bpy.context.object
