@@ -16,10 +16,10 @@ scene.render.resolution_percentage = 100
 scene.render.fps = 24
 scene.frame_start = 1
 scene.frame_end = 96
-scene.render.image_settings.file_format = "FFMPEG"
+scene.render.image_settings.file_format = "PNG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
-scene.render.filepath = output
+scene.render.filepath = output.rsplit(".", 1)[0] + "_"
 scene.world.color = (0.025, 0.035, 0.06)
 
 def mat(name, color, roughness=0.82):
