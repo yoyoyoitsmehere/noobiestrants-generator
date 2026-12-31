@@ -1,14 +1,15 @@
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent.resolve()
 OUT = ROOT / "output"
 OUT.mkdir(exist_ok=True)
 
-def run(args):
+def run(args, **kwargs):
     print("+", " ".join(map(str, args)), flush=True)
-    subprocess.run(args, check=True)
+    subprocess.run(args, check=True, **kwargs)
 
 paragraphs = [p.strip().replace("\n", " ") for p in (ROOT / "story.txt").read_text(encoding="utf-8").split("\n\n") if p.strip()]
 if not paragraphs:
@@ -20,8 +21,21 @@ scene_video = OUT / "scene.mp4"
 final_video = OUT / "noobiestrants-short.mp4"
 captions = OUT / "captions.srt"
 
-# Edge TTS accepts whole-number percentages only; +4% is the closest supported speed to 1.035x.
-run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+4%", "--text", narration, "--write-media", str(audio)])
+# Prefer Andrew Neural. If Microsoft's free endpoint blocks cloud runners, use Piper locally.
+try:
+    run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+4%", "--text", narration, "--write-media", str(audio)])
+except subprocess.CalledProcessError:
+    print("Edge TTS was unavailable; switching to free local Piper voice.", flush=True)
+    model = OUT / "en_US-ryan-medium.onnx"
+    config = OUT / "en_US-ryan-medium.onnx.json"
+    base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/"
+    if not model.exists():
+        urllib.request.urlretrieve(base + "en_US-ryan-medium.onnx", model)
+    if not config.exists():
+        urllib.request.urlretrieve(base + "en_US-ryan-medium.onnx.json", config)
+    wav = OUT / "voice.wav"
+    run(["piper", "--model", str(model), "--config", str(config), "--output_file", str(wav)], input=narration, text=True)
+    run(["ffmpeg", "-y", "-i", str(wav), "-filter:a", "atempo=1.04", "-b:a", "192k", str(audio)])
 
 # Render a short looping 3D shot first, to benchmark the free CPU runner.
 run(["blender", "-b", "-t", "2", "--python", str(ROOT / "blender_scene.py"), "--", str(scene_video)])
