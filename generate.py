@@ -7,7 +7,7 @@ def run(args, **kwargs):
     print("+"," ".join(map(str,args)),flush=True)
     subprocess.run(args,check=True,**kwargs)
 
-paragraphs=[p.strip().replace("\\n"," ") for p in (ROOT/"story.txt").read_text(encoding="utf-8").split("\\n\\n") if p.strip()]
+paragraphs=[p.strip().replace("\n"," ") for p in (ROOT/"story.txt").read_text(encoding="utf-8").split("\n\n") if p.strip()]
 if not paragraphs: raise SystemExit("story.txt is empty")
 narration=" ".join(paragraphs)
 raw=OUT/"voice_andrew_raw.mp3"; audio=OUT/"voice_andrew.mp3"
