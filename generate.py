@@ -57,7 +57,7 @@ with concat_file.open("w",encoding="utf-8") as listing:
         run(["ffmpeg","-y","-loop","1","-framerate","24","-i",str(still),"-vf",zoom,
              "-frames:v",str(count),"-an","-c:v","libx264","-preset","ultrafast","-crf","23",
              "-pix_fmt","yuv420p",str(shot)])
-        listing.write(f"file '{shot.as_posix()}'\\n")
+        listing.write(f"file '{shot.as_posix()}'\n")
 run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat_file),"-c","copy",str(scene_video)])
 
 # Create original sound design: footsteps, arcade ambience, machine beeps, door creak and glitch hits.
