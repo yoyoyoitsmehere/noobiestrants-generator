@@ -38,9 +38,25 @@ except subprocess.CalledProcessError:
     run(["piper", "--model", str(model), "--config", str(config), "--output_file", str(wav)], input=narration, text=True)
     run(["ffmpeg", "-y", "-i", str(wav), "-filter:a", "atempo=1.04", "-b:a", "192k", str(audio)])
 
-# Render a short looping 3D shot first, to benchmark the free CPU runner.
+# Render the animated 3D shot. Remove stale frames so a partial render cannot pass validation.
+for old_frame in OUT.glob("scene_*.png"):
+    old_frame.unlink()
+
 run(["blender", "-b", "-t", "2", "--python", str(ROOT / "blender_scene.py"), "--", str(scene_video)])
-run(["ffmpeg", "-y", "-framerate", "24", "-i", str(scene_frames) + "%04d.png", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p", str(scene_video)])
+
+frame_files = sorted(OUT.glob("scene_*.png"))
+if len(frame_files) != 96:
+    raise RuntimeError(
+        f"Blender did not produce all 96 scene frames (found {len(frame_files)}). "
+        "Check the Blender log above; refusing to assemble an incomplete video."
+    )
+
+run([
+    "ffmpeg", "-y", "-framerate", "24", "-start_number", "1",
+    "-i", str(scene_frames) + "%04d.png",
+    "-frames:v", "96", "-c:v", "libx264", "-preset", "ultrafast",
+    "-crf", "24", "-pix_fmt", "yuv420p", str(scene_video)
+])
 
 duration = float(subprocess.check_output([
     "ffprobe", "-v", "error", "-show_entries", "format=duration",
