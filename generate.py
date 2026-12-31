@@ -32,13 +32,33 @@ run(["ffmpeg","-y","-i",str(raw),"-filter:a","atempo=1.035","-b:a","192k",str(au
 
 duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(audio)],text=True).strip())
 fps=24
-expected_frames=int(duration*fps)
 for old in OUT.glob("scene_*.png"): old.unlink()
+for old in OUT.glob("shot_*.mp4"): old.unlink()
 run(["blender","-b","-t","2","--python",str(ROOT/"blender_scene.py"),"--",str(scene_video),f"{duration:.3f}"])
-frame_files=sorted(OUT.glob("scene_*.png"))
-if len(frame_files)<expected_frames-2:
-    raise RuntimeError(f"Only {len(frame_files)} of about {expected_frames} scene frames rendered; refusing a frozen/looped video.")
-run(["ffmpeg","-y","-framerate",str(fps),"-start_number","1","-i",str(scene_frames)+"%04d.png","-frames:v",str(len(frame_files)),"-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p",str(scene_video)])
+stills=[OUT/f"scene_{i:02d}.png" for i in range(1,8)]
+for still in stills:
+    if not still.exists() or still.stat().st_size<10000:
+        raise RuntimeError(f"Missing or invalid storyboard frame: {still.name}")
+
+# Turn each unique 3D storyboard image into its own moving shot using a slow camera push.
+total_frames=max(7,int(duration*fps))
+base_frames=total_frames//7
+remainder=total_frames%7
+concat_file=OUT/"shots.txt"
+shot_files=[]
+with concat_file.open("w",encoding="utf-8") as listing:
+    for i,still in enumerate(stills):
+        count=base_frames+(1 if i<remainder else 0)
+        shot=OUT/f"shot_{i+1:02d}.mp4"
+        shot_files.append(shot)
+        direction="+" if i%2==0 else "-"
+        x_expr="iw/2-(iw/zoom/2)" if direction=="+" else "iw/2-(iw/zoom/2)+iw*0.015"
+        zoom=f"zoompan=z='min(zoom+0.00045,1.10)':x='{x_expr}':y='ih/2-(ih/zoom/2)':d=1:s=540x960:fps=24,format=yuv420p"
+        run(["ffmpeg","-y","-loop","1","-framerate","24","-i",str(still),"-vf",zoom,
+             "-frames:v",str(count),"-an","-c:v","libx264","-preset","ultrafast","-crf","23",
+             "-pix_fmt","yuv420p",str(shot)])
+        listing.write(f"file '{shot.as_posix()}'\\n")
+run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat_file),"-c","copy",str(scene_video)])
 
 # Create original sound design: footsteps, arcade ambience, machine beeps, door creak and glitch hits.
 rate=24000
