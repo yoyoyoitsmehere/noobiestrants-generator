@@ -67,7 +67,7 @@ duration = float(subprocess.check_output([
 words = narration.split()
 if not words:
     raise SystemExit("No narration words were generated")
-caption_chunks = [" ".join(words[i:i + 5]) for i in range(0, len(words), 5)]
+caption_chunks = [" ".join(words[i:i + 4]) for i in range(0, len(words), 4)]
 total_words = len(words)
 cursor = 0.0
 
@@ -84,7 +84,7 @@ with captions.open("w", encoding="utf-8") as handle:
         cursor += duration * len(chunk.split()) / total_words
         handle.write(f"{index}\n{stamp(start)} --> {stamp(cursor)}\n{chunk.upper()}\n\n")
 
-subtitle_filter = f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=20,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
+subtitle_filter = f"subtitles={captions.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=14,Bold=1,PrimaryColour=&H0000D7FF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=105'"
 run([
     "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(scene_video), "-i", str(audio),
     "-vf", subtitle_filter, "-t", f"{duration:.3f}", "-r", "24",
