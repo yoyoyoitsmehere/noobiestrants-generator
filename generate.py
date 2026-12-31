@@ -18,6 +18,7 @@ if not paragraphs:
 narration = " ".join(paragraphs)
 audio = OUT / "voice.mp3"
 scene_video = OUT / "scene.mp4"
+scene_frames = OUT / "scene_"
 final_video = OUT / "noobiestrants-short.mp4"
 captions = OUT / "captions.srt"
 
@@ -39,6 +40,7 @@ except subprocess.CalledProcessError:
 
 # Render a short looping 3D shot first, to benchmark the free CPU runner.
 run(["blender", "-b", "-t", "2", "--python", str(ROOT / "blender_scene.py"), "--", str(scene_video)])
+run(["ffmpeg", "-y", "-framerate", "24", "-i", str(scene_frames) + "%04d.png", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p", str(scene_video)])
 
 duration = float(subprocess.check_output([
     "ffprobe", "-v", "error", "-show_entries", "format=duration",
