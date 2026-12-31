@@ -20,8 +20,8 @@ scene_video = OUT / "scene.mp4"
 final_video = OUT / "noobiestrants-short.mp4"
 captions = OUT / "captions.srt"
 
-# Andrew neural narration, sped up by 3.5%.
-run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+3.5%", "--text", narration, "--write-media", str(audio)])
+# Edge TTS accepts whole-number percentages only; +4% is the closest supported speed to 1.035x.
+run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AndrewNeural", "--rate=+4%", "--text", narration, "--write-media", str(audio)])
 
 # Render a short looping 3D shot first, to benchmark the free CPU runner.
 run(["blender", "-b", "-t", "2", "--python", str(ROOT / "blender_scene.py"), "--", str(scene_video)])
