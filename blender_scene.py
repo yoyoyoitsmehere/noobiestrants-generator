@@ -142,25 +142,11 @@ cube("Final leaderboard",(c,-.45,4.1),(5,.2,2.2),glass)
 text_obj("MASON + YOU",(c-1.9,-.58,4.25),.35,gold)
 text_obj("GAME OVER?",(c-1.3,-.58,3.65),.25,white)
 
-# Camera moves through every story beat; each section is a different physical set.
+# Render seven separate storyboard keyframes; FFmpeg adds smooth motion between them.
 bpy.ops.object.camera_add(location=(0,-12,5.2))
 cam=bpy.context.object; cam.data.lens=48; scene.camera=cam
 def aim(obj, point):
     obj.rotation_euler=(Vector(point)-obj.location).to_track_quat("-Z","Y").to_euler()
-shots=len(centers)
-for i,c in enumerate(centers):
-    start=1+int(i*frames/shots)
-    end=min(frames,1+int((i+1)*frames/shots)-1)
-    for fr,xx,yy,zz in ((start,c-1.0,-12,5.2),(end,c+1.0,-10.8,4.8)):
-        cam.location=(xx,yy,zz); aim(cam,(c,0,2.2))
-        cam.keyframe_insert(data_path="location",frame=fr)
-        cam.keyframe_insert(data_path="rotation_euler",frame=fr)
-# Keep camera on the shot positions, with hard cuts between locations.
-if cam.animation_data and cam.animation_data.action:
-    try:
-      for fc in cam.animation_data.action.fcurves:
-        for kp in fc.keyframe_points: kp.interpolation="LINEAR"
-    except Exception: pass
 
 bpy.ops.object.light_add(type="AREA",location=(0,-5,11))
 key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=9
@@ -169,4 +155,13 @@ fill=bpy.context.object; fill.data.energy=900; fill.data.color=(.25,.45,1); fill
 bpy.ops.object.light_add(type="AREA",location=(108,-4,9))
 rim=bpy.context.object; rim.data.energy=1300; rim.data.color=(1,.55,.2); rim.data.size=7
 scene.view_settings.view_transform="AgX"
-bpy.ops.render.render(animation=True)
+prefix=output.rsplit(".",1)[0] + "_"
+for i,center in enumerate(centers):
+    frame=1+int(i*frames/len(centers))
+    scene.frame_set(frame)
+    cam.location=(center-0.7,-12,5.2)
+    aim(cam,(center,0,2.2))
+    scene.camera=cam
+    scene.render.filepath=f"{prefix}{i+1:02d}.png"
+    print(f"Rendering storyboard frame {i+1}/7",flush=True)
+    bpy.ops.render.render(write_still=True)
